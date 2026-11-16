@@ -1,0 +1,17 @@
+{
+  "scope": "training_only",
+  "tables": {
+    "fact_sales": {"file": "bi/fact_sales.csv", "key": ["item_id", "store_id", "date_key"]},
+    "dim_product": {"file": "bi/dim_product.csv", "key": ["item_id"]},
+    "dim_store": {"file": "bi/dim_store.csv", "key": ["store_id"]},
+    "dim_date": {"file": "bi/dim_date.csv", "key": ["date_key"], "date_column": "calendar_date"}
+  },
+  "relationships": [
+    {"from_table": "dim_product", "from_column": "item_id", "to_table": "fact_sales", "to_column": "item_id", "cardinality": "one_to_many", "cross_filter": "single", "active": true},
+    {"from_table": "dim_store", "from_column": "store_id", "to_table": "fact_sales", "to_column": "store_id", "cardinality": "one_to_many", "cross_filter": "single", "active": true},
+    {"from_table": "dim_date", "from_column": "date_key", "to_table": "fact_sales", "to_column": "date_key", "cardinality": "one_to_many", "cross_filter": "single", "active": true}
+  ],
+  "excluded_imports": ["bi/fact_weekly_price.csv", "analytics/*.csv", "data/processed/sales_holdout.parquet"],
+  "date_preparation": "dim_date.pq extends calendar metadata to full years without adding fact rows",
+  "note": "Reviewable specification, not a PBIX/PBIP or an executable Power BI model."
+}

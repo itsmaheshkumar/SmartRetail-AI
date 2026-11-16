@@ -1,0 +1,54 @@
+// MANUAL acceptance only: execute one EVALUATE block at a time in Desktop's
+// DAX query view AFTER creating measures and setting up the four-table model.
+// These scripts have NOT been executed by Python or a DAX engine here.
+
+EVALUATE
+ROW (
+    "Total Units", [Total Units Sold],
+    "Estimated Gross Sales Value", [Estimated Gross Sales Value],
+    "Average Daily Units", [Average Daily Units Sold],
+    "Weighted Selling Price", [Average Selling Price],
+    "Price Row Coverage", [Price Row Coverage %],
+    "Price Unit Coverage", [Price Unit Coverage %],
+    "Missing Price Rows", [Missing Price Rows]
+)
+
+// Expected category unit shares match 02_category_contribution.csv / 100.
+EVALUATE
+SUMMARIZECOLUMNS (
+    dim_product[cat_id],
+    "Units", [Total Units Sold],
+    "Contribution", [Category Contribution %]
+)
+
+// Use the historical-date filter so padded dates are not reported as history.
+// Compare to 08_month_over_month.csv: DAX ratio equals SQL percentage / 100.
+EVALUATE
+SUMMARIZECOLUMNS (
+    dim_date[month_start],
+    FILTER ( ALL ( dim_date ), dim_date[Has Historical Rows] = TRUE () ),
+    "Units", [Total Units Sold],
+    "MoM", [Month-over-Month Growth %]
+)
+ORDER BY dim_date[month_start]
+
+EVALUATE
+SUMMARIZECOLUMNS (
+    dim_date[iso_weekday], dim_date[weekday],
+    FILTER ( ALL ( dim_date ), dim_date[Has Historical Rows] = TRUE () ),
+    "Weekday Trend", [Weekday Sales Trend]
+)
+ORDER BY dim_date[iso_weekday]
+
+EVALUATE
+TOPN (
+    10,
+    SUMMARIZECOLUMNS (
+        dim_product[item_id],
+        "Units", [Total Units Sold],
+        "Rank", [Product Rank],
+        "Volatility", [Product Demand Volatility]
+    ),
+    [Rank], ASC
+)
+ORDER BY [Rank]

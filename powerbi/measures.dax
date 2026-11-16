@@ -1,0 +1,165 @@
+// Paste ONE definition at a time into Modeling > New measure.
+// These are measure definitions, not a single executable DAX query.
+// Display formats and filter contexts: docs/powerbi_setup.md.
+
+// 01. Whole number: #,0
+Total Units Sold =
+SUM ( fact_sales[units_sold] )
+
+// 02. Decimal: #,0.00 (source price units, no assumed currency symbol)
+Estimated Gross Sales Value =
+SUM ( fact_sales[estimated_gross_sales_value] )
+
+// 03. Decimal: #,0.00; distinct historical dates, not item-store row count.
+Average Daily Units Sold =
+DIVIDE ( [Total Units Sold], DISTINCTCOUNT ( fact_sales[date_key] ) )
+
+// 04. Decimal: #,0.00; weight only units whose weekly price is recorded.
+Average Selling Price =
+DIVIDE ( [Estimated Gross Sales Value], SUM ( fact_sales[priced_units] ) )
+
+// 05. Percentage: 0.00%; one fully visible, fully observed month only.
+// Prior-month comparison intentionally ignores the date slicer's boundaries.
+Month-over-Month Growth % =
+VAR CurrentMonth = SELECTEDVALUE ( dim_date[month_start] )
+VAR CurrentEnd = EOMONTH ( CurrentMonth, 0 )
+VAR PreviousStart = EDATE ( CurrentMonth, -1 )
+VAR PreviousEnd = EOMONTH ( CurrentMonth, -1 )
+VAR VisibleDays = COUNTROWS ( VALUES ( dim_date[calendar_date] ) )
+VAR CurrentObservedDays =
+    CALCULATE (
+        DISTINCTCOUNT ( fact_sales[date_key] ),
+        REMOVEFILTERS ( dim_date ),
+        dim_date[calendar_date] >= CurrentMonth,
+        dim_date[calendar_date] <= CurrentEnd
+    )
+VAR PreviousObservedDays =
+    CALCULATE (
+        DISTINCTCOUNT ( fact_sales[date_key] ),
+        REMOVEFILTERS ( dim_date ),
+        dim_date[calendar_date] >= PreviousStart,
+        dim_date[calendar_date] <= PreviousEnd
+    )
+VAR PreviousUnits =
+    CALCULATE (
+        [Total Units Sold],
+        REMOVEFILTERS ( dim_date ),
+        dim_date[calendar_date] >= PreviousStart,
+        dim_date[calendar_date] <= PreviousEnd
+    )
+RETURN
+    IF (
+        NOT ISBLANK ( CurrentMonth )
+            && VisibleDays = DAY ( CurrentEnd )
+            && CurrentObservedDays = DAY ( CurrentEnd )
+            && PreviousObservedDays = DAY ( PreviousEnd ),
+        DIVIDE ( [Total Units Sold] - PreviousUnits, PreviousUnits )
+    )
+
+// 06. Percentage: 0.00%; denominator is ALL 100 products, same dates/store.
+// Deliberately clears every product filter, including category slicers.
+Category Contribution % =
+DIVIDE (
+    [Total Units Sold],
+    CALCULATE ( [Total Units Sold], REMOVEFILTERS ( dim_product ) )
+)
+
+// 07. Percentage: 0.00%; all-unpriced groups return 0%, empty groups BLANK.
+Price Row Coverage % =
+DIVIDE (
+    COALESCE (
+        COUNTROWS ( FILTER ( fact_sales, fact_sales[is_price_missing] = FALSE () ) ),
+        0
+    ),
+    COUNTROWS ( fact_sales )
+)
+
+// 08. Percentage: 0.00%; no units means undefined coverage, not 100%.
+Price Unit Coverage % =
+DIVIDE ( COALESCE ( SUM ( fact_sales[priced_units] ), 0 ), [Total Units Sold] )
+
+// 09. Whole number: 0. Exact ordinal ranks; item_id resolves unit ties.
+// ALLSELECTED retains external category/product slicers, not the item axis row.
+Product Rank =
+VAR CurrentItem = SELECTEDVALUE ( dim_product[item_id] )
+VAR CurrentUnits = [Total Units Sold]
+VAR Candidates = CALCULATETABLE ( VALUES ( dim_product[item_id] ), ALLSELECTED ( dim_product ) )
+VAR Scored =
+    ADDCOLUMNS (
+        Candidates,
+        "@Units",
+            VAR CandidateItem = dim_product[item_id]
+            RETURN
+                CALCULATE (
+                    [Total Units Sold], REMOVEFILTERS ( dim_product ),
+                    dim_product[item_id] = CandidateItem
+                )
+    )
+RETURN
+    IF (
+        ISINSCOPE ( dim_product[item_id] ) && NOT ISBLANK ( CurrentUnits ),
+        1 + COUNTROWS (
+            FILTER (
+                Scored,
+                NOT ISBLANK ( [@Units] )
+                    && ( [@Units] > CurrentUnits
+                        || ( [@Units] = CurrentUnits && dim_product[item_id] < CurrentItem ) )
+            )
+        )
+    )
+
+// 10. Decimal: #,0.00. Put weekday on axis sorted by iso_weekday.
+Weekday Sales Trend =
+[Average Daily Units Sold]
+
+// Helper 11: same candidate/filter semantics, ascending units for bottom ten.
+Bottom Product Rank =
+VAR CurrentItem = SELECTEDVALUE ( dim_product[item_id] )
+VAR CurrentUnits = [Total Units Sold]
+VAR Candidates = CALCULATETABLE ( VALUES ( dim_product[item_id] ), ALLSELECTED ( dim_product ) )
+VAR Scored =
+    ADDCOLUMNS (
+        Candidates,
+        "@Units",
+            VAR CandidateItem = dim_product[item_id]
+            RETURN
+                CALCULATE (
+                    [Total Units Sold], REMOVEFILTERS ( dim_product ),
+                    dim_product[item_id] = CandidateItem
+                )
+    )
+RETURN
+    IF (
+        ISINSCOPE ( dim_product[item_id] ) && NOT ISBLANK ( CurrentUnits ),
+        1 + COUNTROWS (
+            FILTER (
+                Scored,
+                NOT ISBLANK ( [@Units] )
+                    && ( [@Units] < CurrentUnits
+                        || ( [@Units] = CurrentUnits && dim_product[item_id] < CurrentItem ) )
+            )
+        )
+    )
+
+// Helper 12: #,0.00. A single product and store; retains zero-sales dates.
+Daily Units Standard Deviation =
+VAR DatesWithRows = VALUES ( fact_sales[date_key] )
+VAR N = COUNTROWS ( DatesWithRows )
+RETURN
+    IF (
+        HASONEVALUE ( dim_product[item_id] ) && HASONEVALUE ( dim_store[store_id] ),
+        SWITCH (
+            TRUE (),
+            N = 0, BLANK (),
+            N = 1, 0,
+            STDEVX.P ( DatesWithRows, CALCULATE ( [Total Units Sold] ) )
+        )
+    )
+
+// Helper 13: 0.00, NOT percentage; zero mean yields BLANK.
+Product Demand Volatility =
+DIVIDE ( [Daily Units Standard Deviation], [Average Daily Units Sold] )
+
+// Helper 14: #,0. Use in tooltips and coverage QA.
+Missing Price Rows =
+COALESCE ( COUNTROWS ( FILTER ( fact_sales, fact_sales[is_price_missing] = TRUE () ) ), 0 )

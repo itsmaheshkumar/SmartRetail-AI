@@ -1,0 +1,16 @@
+{
+  "selection_metric": "pooled_validation_mae",
+  "tie_break": "candidate order",
+  "common_parameters": {
+    "objective": "regression_l1", "metric": "l1", "learning_rate": 0.05,
+    "num_threads": 2, "seed": 42, "data_random_seed": 42,
+    "feature_fraction_seed": 42, "bagging_seed": 42,
+    "deterministic": true, "force_col_wise": true,
+    "device_type": "cpu", "max_bin": 127, "histogram_pool_size": 128,
+    "min_data_in_leaf": 100, "lambda_l2": 1.0, "verbosity": -1
+  },
+  "candidates": [
+    {"name": "compact_l1", "num_boost_round": 200, "parameters": {"num_leaves": 15, "max_depth": 5}},
+    {"name": "balanced_l1", "num_boost_round": 300, "parameters": {"num_leaves": 31, "max_depth": 6}}
+  ]
+}

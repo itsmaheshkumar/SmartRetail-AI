@@ -1,0 +1,355 @@
+{
+  "tables": {
+    "inventory_daily": {
+      "file": "data/exports/inventory/powerbi/illustrative_weekly_review/inventory_daily.csv",
+      "rows": 5600,
+      "sha256": "2c164799dfe3e5daf1b7cf91569767d5999f37bb6cd52806d597df77c906550c",
+      "schema": {
+        "calendar_date": "datetime64[us]",
+        "forecast_units": "float64",
+        "beginning_inventory_units": "int64",
+        "beginning_backorders": "int64",
+        "scheduled_arrival_units": "int64",
+        "same_day_order_arrival_units": "int64",
+        "total_arrival_units": "int64",
+        "available_before_fulfillment": "int64",
+        "backorders_fulfilled": "int64",
+        "fulfilled_units": "int64",
+        "shortage_units": "int64",
+        "stockout_day": "bool",
+        "ending_inventory_units": "int64",
+        "ending_backorders": "int64",
+        "ending_on_order_units": "int64",
+        "ordered_units": "int64",
+        "orders_placed": "int64",
+        "review_status": "str",
+        "holding_cost": "float64",
+        "shortage_penalty": "float64",
+        "ordering_cost": "float64",
+        "costs_complete": "bool",
+        "known_cost_subtotal": "float64",
+        "total_simulated_cost": "float64",
+        "scenario_id": "str",
+        "policy": "str",
+        "item_id": "str",
+        "store_id": "str",
+        "input_status": "str",
+        "cost_unit": "str",
+        "shortage_mode": "str",
+        "date_key": "int64",
+        "forecast_origin_day_number": "int64"
+      }
+    },
+    "inventory_demand": {
+      "file": "data/exports/inventory/powerbi/illustrative_weekly_review/inventory_demand.csv",
+      "rows": 2800,
+      "sha256": "b36f224bcb20450c36296828a107cba4483d970eda3f1d494bd8490a19c2cd7f",
+      "schema": {
+        "item_id": "str",
+        "store_id": "str",
+        "date_key": "int64",
+        "calendar_date": "datetime64[us]",
+        "observed_sales_proxy_units": "int64"
+      }
+    },
+    "inventory_orders": {
+      "file": "data/exports/inventory/powerbi/illustrative_weekly_review/inventory_orders.csv",
+      "rows": 420,
+      "sha256": "6221b0ec18cc3a516864473e697719a845f537acf885ea1745ee571f20ddf380",
+      "schema": {
+        "order_id": "str",
+        "order_date": "datetime64[us]",
+        "arrival_date": "datetime64[us]",
+        "quantity": "int64",
+        "source": "str",
+        "scenario_id": "str",
+        "policy": "str",
+        "item_id": "str",
+        "store_id": "str",
+        "input_status": "str",
+        "cost_unit": "str",
+        "shortage_mode": "str",
+        "order_date_key": "int64",
+        "arrival_date_key": "int64"
+      }
+    },
+    "dim_inventory_policy": {
+      "file": "data/exports/inventory/powerbi/illustrative_weekly_review/dim_inventory_policy.csv",
+      "rows": 2,
+      "sha256": "23252baac409939c56f30065700701476bb3a560cd4fdb30e7deb6c2128cffdd",
+      "schema": {
+        "policy": "str",
+        "policy_label": "str",
+        "policy_sort": "int64"
+      }
+    },
+    "dim_inventory_scenario": {
+      "file": "data/exports/inventory/powerbi/illustrative_weekly_review/dim_inventory_scenario.csv",
+      "rows": 1,
+      "sha256": "de888eb47111fcb10d148bfdee208e603941905350c876f6219c72ffc9e0fdd6",
+      "schema": {
+        "scenario_id": "str",
+        "scenario_label": "str",
+        "description": "str",
+        "input_status": "str",
+        "cost_unit": "str",
+        "shortage_mode": "str",
+        "start_date": "datetime64[us]",
+        "end_date": "datetime64[us]"
+      }
+    },
+    "inventory_reviews": {
+      "file": "data/exports/inventory/illustrative_weekly_review/inventory_recommendations.csv",
+      "rows": 800,
+      "sha256": "24ec2821378ac6bb5e2a8abdcd4cad56713169fb3ce4902cecc489b3d5fca725",
+      "schema": {
+        "calendar_date": "datetime64[us]",
+        "protection_days": "int64",
+        "forecast_days_available": "int64",
+        "on_hand_at_review": "int64",
+        "on_order_units": "int64",
+        "backorders_at_review": "int64",
+        "inventory_position": "int64",
+        "effective_inventory_position": "int64",
+        "late_on_order_units": "int64",
+        "safety_stock_units": "int64",
+        "status": "str",
+        "forecast_protection_units": "float64",
+        "target_inventory_position": "float64",
+        "raw_reorder_units": "float64",
+        "suggested_reorder_units": "int64",
+        "warning": "str",
+        "scenario_id": "str",
+        "policy": "str",
+        "item_id": "str",
+        "store_id": "str",
+        "input_status": "str",
+        "cost_unit": "str",
+        "shortage_mode": "str",
+        "date_key": "int64"
+      },
+      "reused_unchanged": true
+    },
+    "inventory_assumptions": {
+      "file": "data/exports/inventory/illustrative_weekly_review/inventory_assumptions.csv",
+      "rows": 100,
+      "sha256": "911476ae1289952fd442e6d574ccb87ffcd6a32f406eab800bfda29f2b2aacce",
+      "schema": {
+        "scenario_id": "str",
+        "item_id": "str",
+        "store_id": "str",
+        "input_status": "str",
+        "shortage_mode": "str",
+        "cost_unit": "str",
+        "on_hand_units": "int64",
+        "lead_time_days": "int64",
+        "review_period_days": "int64",
+        "safety_stock_units": "int64",
+        "minimum_order_quantity": "int64",
+        "order_pack_size": "int64",
+        "initial_backorders": "int64",
+        "safety_stock_method": "str",
+        "holding_cost_per_unit_day": "float64",
+        "shortage_penalty_per_unit": "float64",
+        "ordering_cost_per_order": "float64",
+        "initial_on_order_units": "int64",
+        "outstanding_orders": "str"
+      },
+      "reused_unchanged": true
+    }
+  },
+  "relationships": [
+    {
+      "one_table": "dim_product",
+      "one_column": "item_id",
+      "many_table": "inventory_daily",
+      "many_column": "item_id",
+      "cardinality": "1:*",
+      "cross_filter": "single_dimension_to_fact",
+      "active": true
+    },
+    {
+      "one_table": "dim_store",
+      "one_column": "store_id",
+      "many_table": "inventory_daily",
+      "many_column": "store_id",
+      "cardinality": "1:*",
+      "cross_filter": "single_dimension_to_fact",
+      "active": true
+    },
+    {
+      "one_table": "dim_date",
+      "one_column": "date_key",
+      "many_table": "inventory_daily",
+      "many_column": "date_key",
+      "cardinality": "1:*",
+      "cross_filter": "single_dimension_to_fact",
+      "active": true
+    },
+    {
+      "one_table": "dim_inventory_scenario",
+      "one_column": "scenario_id",
+      "many_table": "inventory_daily",
+      "many_column": "scenario_id",
+      "cardinality": "1:*",
+      "cross_filter": "single_dimension_to_fact",
+      "active": true
+    },
+    {
+      "one_table": "dim_inventory_policy",
+      "one_column": "policy",
+      "many_table": "inventory_daily",
+      "many_column": "policy",
+      "cardinality": "1:*",
+      "cross_filter": "single_dimension_to_fact",
+      "active": true
+    },
+    {
+      "one_table": "dim_product",
+      "one_column": "item_id",
+      "many_table": "inventory_reviews",
+      "many_column": "item_id",
+      "cardinality": "1:*",
+      "cross_filter": "single_dimension_to_fact",
+      "active": true
+    },
+    {
+      "one_table": "dim_store",
+      "one_column": "store_id",
+      "many_table": "inventory_reviews",
+      "many_column": "store_id",
+      "cardinality": "1:*",
+      "cross_filter": "single_dimension_to_fact",
+      "active": true
+    },
+    {
+      "one_table": "dim_date",
+      "one_column": "date_key",
+      "many_table": "inventory_reviews",
+      "many_column": "date_key",
+      "cardinality": "1:*",
+      "cross_filter": "single_dimension_to_fact",
+      "active": true
+    },
+    {
+      "one_table": "dim_inventory_scenario",
+      "one_column": "scenario_id",
+      "many_table": "inventory_reviews",
+      "many_column": "scenario_id",
+      "cardinality": "1:*",
+      "cross_filter": "single_dimension_to_fact",
+      "active": true
+    },
+    {
+      "one_table": "dim_inventory_policy",
+      "one_column": "policy",
+      "many_table": "inventory_reviews",
+      "many_column": "policy",
+      "cardinality": "1:*",
+      "cross_filter": "single_dimension_to_fact",
+      "active": true
+    },
+    {
+      "one_table": "dim_product",
+      "one_column": "item_id",
+      "many_table": "inventory_orders",
+      "many_column": "item_id",
+      "cardinality": "1:*",
+      "cross_filter": "single_dimension_to_fact",
+      "active": true
+    },
+    {
+      "one_table": "dim_store",
+      "one_column": "store_id",
+      "many_table": "inventory_orders",
+      "many_column": "store_id",
+      "cardinality": "1:*",
+      "cross_filter": "single_dimension_to_fact",
+      "active": true
+    },
+    {
+      "one_table": "dim_date",
+      "one_column": "date_key",
+      "many_table": "inventory_orders",
+      "many_column": "order_date_key",
+      "cardinality": "1:*",
+      "cross_filter": "single_dimension_to_fact",
+      "active": true
+    },
+    {
+      "one_table": "dim_inventory_scenario",
+      "one_column": "scenario_id",
+      "many_table": "inventory_orders",
+      "many_column": "scenario_id",
+      "cardinality": "1:*",
+      "cross_filter": "single_dimension_to_fact",
+      "active": true
+    },
+    {
+      "one_table": "dim_inventory_policy",
+      "one_column": "policy",
+      "many_table": "inventory_orders",
+      "many_column": "policy",
+      "cardinality": "1:*",
+      "cross_filter": "single_dimension_to_fact",
+      "active": true
+    },
+    {
+      "one_table": "dim_product",
+      "one_column": "item_id",
+      "many_table": "inventory_assumptions",
+      "many_column": "item_id",
+      "cardinality": "1:*",
+      "cross_filter": "single_dimension_to_fact",
+      "active": true
+    },
+    {
+      "one_table": "dim_store",
+      "one_column": "store_id",
+      "many_table": "inventory_assumptions",
+      "many_column": "store_id",
+      "cardinality": "1:*",
+      "cross_filter": "single_dimension_to_fact",
+      "active": true
+    },
+    {
+      "one_table": "dim_inventory_scenario",
+      "one_column": "scenario_id",
+      "many_table": "inventory_assumptions",
+      "many_column": "scenario_id",
+      "cardinality": "1:*",
+      "cross_filter": "single_dimension_to_fact",
+      "active": true
+    },
+    {
+      "one_table": "dim_product",
+      "one_column": "item_id",
+      "many_table": "inventory_demand",
+      "many_column": "item_id",
+      "cardinality": "1:*",
+      "cross_filter": "single_dimension_to_fact",
+      "active": true
+    },
+    {
+      "one_table": "dim_store",
+      "one_column": "store_id",
+      "many_table": "inventory_demand",
+      "many_column": "store_id",
+      "cardinality": "1:*",
+      "cross_filter": "single_dimension_to_fact",
+      "active": true
+    },
+    {
+      "one_table": "dim_date",
+      "one_column": "date_key",
+      "many_table": "inventory_demand",
+      "many_column": "date_key",
+      "cardinality": "1:*",
+      "cross_filter": "single_dimension_to_fact",
+      "active": true
+    }
+  ],
+  "policy_filter": "one scenario/policy for primary KPIs; comparisons override policy explicitly",
+  "demand_fact": "unique observed proxy; no policy/scenario relationship",
+  "note": "Specification only, not a PBIX/PBIP"
+}

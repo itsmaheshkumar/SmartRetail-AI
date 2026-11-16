@@ -1,0 +1,66 @@
+// Paste one definition at a time using New measure; not an executable DAX query.
+// Home table: forecast_comparison. See docs/powerbi_forecasting_setup.md.
+
+Actual Holdout Units =
+SUM ( forecast_comparison[actual_units] )
+
+LightGBM Predicted Units =
+SUM ( forecast_comparison[lightgbm_predicted_units] )
+
+Baseline Predicted Units =
+SUM ( forecast_comparison[baseline_predicted_units] )
+
+// Sum of PRODUCT-DAY absolute errors, not ABS of the aggregated net error.
+LightGBM Absolute Error =
+SUM ( forecast_comparison[lightgbm_absolute_error] )
+
+Baseline Absolute Error =
+SUM ( forecast_comparison[baseline_absolute_error] )
+
+LightGBM MAE =
+DIVIDE ( [LightGBM Absolute Error], COUNTROWS ( forecast_comparison ) )
+
+Baseline MAE =
+DIVIDE ( [Baseline Absolute Error], COUNTROWS ( forecast_comparison ) )
+
+// Ratios: format as Percentage, never multiply by 100 again in DAX.
+LightGBM WAPE =
+DIVIDE ( [LightGBM Absolute Error], [Actual Holdout Units] )
+
+Baseline WAPE =
+DIVIDE ( [Baseline Absolute Error], [Actual Holdout Units] )
+
+// LightGBM MEAN signed error in units/item-day. Negative = underforecasting.
+Forecast Bias =
+DIVIDE (
+    [LightGBM Predicted Units] - [Actual Holdout Units],
+    COUNTROWS ( forecast_comparison )
+)
+
+Relative WAPE Improvement =
+VAR BaselineError = [Baseline WAPE]
+VAR ModelError = [LightGBM WAPE]
+RETURN
+    IF (
+        NOT ISBLANK ( BaselineError ) && NOT ISBLANK ( ModelError ),
+        DIVIDE ( BaselineError - ModelError, BaselineError )
+    )
+
+// Helpers for a fair comparison table, row-count acceptance, and warning card.
+Baseline Forecast Bias =
+DIVIDE (
+    [Baseline Predicted Units] - [Actual Holdout Units],
+    COUNTROWS ( forecast_comparison )
+)
+
+Forecast Comparison Rows =
+COUNTROWS ( forecast_comparison )
+
+Forecast Bias Status =
+SWITCH (
+    TRUE (),
+    ISBLANK ( [Forecast Bias] ), "No holdout observations in current filters",
+    [Forecast Bias] < 0, "Underforecasting: LightGBM units are below actual sales",
+    [Forecast Bias] > 0, "Overforecasting: LightGBM units are above actual sales",
+    "No net bias; product-day absolute errors may still remain"
+)

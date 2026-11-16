@@ -1,0 +1,176 @@
+// Paste ONE definition at a time into New measure. Not one executable query.
+// Primary measures need one scenario and one policy in dimension filter context.
+
+Inventory Selection Valid =
+IF (
+    HASONEVALUE ( dim_inventory_scenario[scenario_id] )
+        && HASONEVALUE ( dim_inventory_policy[policy] )
+        && COUNTROWS ( inventory_daily ) > 0,
+    1, 0
+)
+
+// Unique observed sales proxy stored once, independent of policy counterfactuals.
+Observed Demand Proxy Units =
+SUM ( inventory_demand[observed_sales_proxy_units] )
+
+Total Simulated Shortage Units =
+IF ( [Inventory Selection Valid] = 1, SUM ( inventory_daily[shortage_units] ) )
+
+Simulated Stockout Product-Days =
+IF (
+    [Inventory Selection Valid] = 1,
+    COALESCE ( COUNTROWS ( FILTER ( inventory_daily, inventory_daily[stockout_day] = TRUE () ) ), 0 )
+)
+
+Unit Fill Rate =
+IF (
+    [Inventory Selection Valid] = 1,
+    DIVIDE ( SUM ( inventory_daily[fulfilled_units] ), [Observed Demand Proxy Units] )
+)
+
+// Average TOTAL selected-product ending stock per observed day, not AVG per row.
+Average On-Hand Inventory =
+IF (
+    [Inventory Selection Valid] = 1,
+    DIVIDE (
+        SUM ( inventory_daily[ending_inventory_units] ),
+        DISTINCTCOUNT ( inventory_daily[date_key] )
+    )
+)
+
+// Supporting trend measure: stocks are additive across products, not over days.
+Ending On-Hand Units =
+IF (
+    [Inventory Selection Valid] = 1 && HASONEVALUE ( dim_date[calendar_date] ),
+    SUM ( inventory_daily[ending_inventory_units] )
+)
+
+Inventory Holding Cost =
+IF (
+    [Inventory Selection Valid] = 1 && COUNTBLANK ( inventory_daily[holding_cost] ) = 0,
+    SUM ( inventory_daily[holding_cost] )
+)
+
+Inventory Shortage Penalty =
+IF (
+    [Inventory Selection Valid] = 1 && COUNTBLANK ( inventory_daily[shortage_penalty] ) = 0,
+    SUM ( inventory_daily[shortage_penalty] )
+)
+
+Inventory Ordering Cost =
+IF (
+    [Inventory Selection Valid] = 1 && COUNTBLANK ( inventory_daily[ordering_cost] ) = 0,
+    SUM ( inventory_daily[ordering_cost] )
+)
+
+Total Simulated Inventory Cost =
+IF (
+    [Inventory Selection Valid] = 1
+        && COUNTBLANK ( inventory_daily[total_simulated_cost] ) = 0,
+    SUM ( inventory_daily[total_simulated_cost] )
+)
+
+// Cumulative across SELECTED REVIEW DATES. Blocked rows contribute zero orders.
+Suggested Reorder Quantity =
+IF (
+    [Inventory Selection Valid] = 1,
+    COALESCE ( SUM ( inventory_reviews[suggested_reorder_units] ), 0 )
+)
+
+Blocked Replenishment Reviews =
+IF (
+    [Inventory Selection Valid] = 1,
+    COALESCE (
+        CALCULATE (
+            COUNTROWS ( inventory_reviews ),
+            inventory_reviews[status] = "blocked_forecast_horizon"
+        ), 0
+    )
+)
+
+Inventory Product-Day Rows =
+IF ( [Inventory Selection Valid] = 1, COUNTROWS ( inventory_daily ) )
+
+// Fixed comparisons deliberately ignore the policy slicer but KEEP other filters.
+Shortage Difference ML Minus Baseline =
+VAR ML =
+    CALCULATE (
+        [Total Simulated Shortage Units], REMOVEFILTERS ( dim_inventory_policy ),
+        dim_inventory_policy[policy] = "lightgbm_recursive"
+    )
+VAR Baseline =
+    CALCULATE (
+        [Total Simulated Shortage Units], REMOVEFILTERS ( dim_inventory_policy ),
+        dim_inventory_policy[policy] = "seasonal_naive_7"
+    )
+RETURN IF ( NOT ISBLANK ( ML ) && NOT ISBLANK ( Baseline ), ML - Baseline )
+
+Cost Difference ML Minus Baseline =
+VAR ML =
+    CALCULATE (
+        [Total Simulated Inventory Cost], REMOVEFILTERS ( dim_inventory_policy ),
+        dim_inventory_policy[policy] = "lightgbm_recursive"
+    )
+VAR Baseline =
+    CALCULATE (
+        [Total Simulated Inventory Cost], REMOVEFILTERS ( dim_inventory_policy ),
+        dim_inventory_policy[policy] = "seasonal_naive_7"
+    )
+RETURN IF ( NOT ISBLANK ( ML ) && NOT ISBLANK ( Baseline ), ML - Baseline )
+
+// Numeric PERCENTAGE POINTS, format 0.00" pp", not Percentage.
+Fill Rate Difference PP ML Minus Baseline =
+VAR ML =
+    CALCULATE (
+        [Unit Fill Rate], REMOVEFILTERS ( dim_inventory_policy ),
+        dim_inventory_policy[policy] = "lightgbm_recursive"
+    )
+VAR Baseline =
+    CALCULATE (
+        [Unit Fill Rate], REMOVEFILTERS ( dim_inventory_policy ),
+        dim_inventory_policy[policy] = "seasonal_naive_7"
+    )
+RETURN IF ( NOT ISBLANK ( ML ) && NOT ISBLANK ( Baseline ), 100 * ( ML - Baseline ) )
+
+Average Inventory Difference ML Minus Baseline =
+VAR ML =
+    CALCULATE (
+        [Average On-Hand Inventory], REMOVEFILTERS ( dim_inventory_policy ),
+        dim_inventory_policy[policy] = "lightgbm_recursive"
+    )
+VAR Baseline =
+    CALCULATE (
+        [Average On-Hand Inventory], REMOVEFILTERS ( dim_inventory_policy ),
+        dim_inventory_policy[policy] = "seasonal_naive_7"
+    )
+RETURN IF ( NOT ISBLANK ( ML ) && NOT ISBLANK ( Baseline ), ML - Baseline )
+
+Reorder Difference ML Minus Baseline =
+VAR ML =
+    CALCULATE (
+        [Suggested Reorder Quantity], REMOVEFILTERS ( dim_inventory_policy ),
+        dim_inventory_policy[policy] = "lightgbm_recursive"
+    )
+VAR Baseline =
+    CALCULATE (
+        [Suggested Reorder Quantity], REMOVEFILTERS ( dim_inventory_policy ),
+        dim_inventory_policy[policy] = "seasonal_naive_7"
+    )
+RETURN IF ( NOT ISBLANK ( ML ) && NOT ISBLANK ( Baseline ), ML - Baseline )
+
+Inventory Selection Status =
+IF (
+    [Inventory Selection Valid] = 1,
+    "Hypothetical scenario: selected policy; observed sales used as a demand proxy",
+    "Select one scenario and one policy with inventory observations"
+)
+
+Inventory Cost Status =
+IF (
+    [Inventory Selection Valid] <> 1, "Select one scenario/policy",
+    IF (
+        COUNTBLANK ( inventory_daily[total_simulated_cost] ) > 0,
+        "Incomplete cost assumptions: total is undefined",
+        "All costs are hypothetical CU, not verified financial outcomes"
+    )
+)

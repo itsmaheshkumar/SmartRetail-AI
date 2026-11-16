@@ -1,0 +1,15 @@
+{
+  "table": "forecast_comparison",
+  "file": "data/exports/forecasting/powerbi/forecast_comparison.csv",
+  "grain": "one frozen holdout item-store-date pair with both predictions and one actual",
+  "key": ["item_id", "store_id", "date_key"],
+  "relationships": [
+    {"one": "dim_product[item_id]", "many": "forecast_comparison[item_id]", "cardinality": "1:*", "direction": "single_dimension_to_fact", "active": true},
+    {"one": "dim_store[store_id]", "many": "forecast_comparison[store_id]", "cardinality": "1:*", "direction": "single_dimension_to_fact", "active": true},
+    {"one": "dim_date[date_key]", "many": "forecast_comparison[date_key]", "cardinality": "1:*", "direction": "single_dimension_to_fact", "active": true}
+  ],
+  "date_requirement": "Existing padded dim_date.pq calendar (2011-01-01..2016-12-31), not historical-only dim_date.csv alone",
+  "forecast_page_filters": {"date_key_min": 1914, "date_key_max": 1941, "store_id": "CA_1", "Has Historical Rows": "no filter"},
+  "forbidden_relationships": ["fact_sales to forecast_comparison", "weekly prices to forecast_comparison"],
+  "note": "Documentation and QA specification only; not a PBIX or PBIP."
+}

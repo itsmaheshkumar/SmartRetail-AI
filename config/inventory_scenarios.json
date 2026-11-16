@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "scenarios": [
+    {
+      "scenario_id": "illustrative_weekly_review",
+      "input_status": "hypothetical",
+      "description": "Illustrative fixed assumptions, specified before simulation; not Walmart inventory records or an optimized policy.",
+      "cost_unit": "CU_hypothetical",
+      "shortage_mode": "lost_sales",
+      "defaults": {
+        "on_hand_units": 100,
+        "initial_backorders": 0,
+        "lead_time_days": 3,
+        "review_period_days": 7,
+        "safety_stock_method": "fixed_quantity",
+        "safety_stock_units": 10,
+        "minimum_order_quantity": 12,
+        "order_pack_size": 6,
+        "holding_cost_per_unit_day": 0.02,
+        "shortage_penalty_per_unit": 5.0,
+        "ordering_cost_per_order": 2.0,
+        "outstanding_orders": []
+      },
+      "products": [
+        {"item_id": "FOODS_1_004", "store_id": "CA_1", "on_hand_units": 25,
+         "safety_stock_units": 5, "minimum_order_quantity": 6,
+         "outstanding_orders": [{"order_id": "HYPOTHETICAL_PO_001", "quantity": 24, "arrival_date": "2016-04-27"}]}
+      ]
+    },
+    {
+      "scenario_id": "illustrative_backorders",
+      "input_status": "hypothetical",
+      "description": "Independent example of backlog accounting, not selected using holdout results. Run explicitly if needed.",
+      "cost_unit": "CU_hypothetical",
+      "shortage_mode": "backorder",
+      "defaults": {
+        "on_hand_units": 100,
+        "initial_backorders": 0,
+        "lead_time_days": 3,
+        "review_period_days": 7,
+        "safety_stock_method": "fixed_quantity",
+        "safety_stock_units": 10,
+        "minimum_order_quantity": 12,
+        "order_pack_size": 6,
+        "holding_cost_per_unit_day": 0.02,
+        "shortage_penalty_per_unit": 5.0,
+        "ordering_cost_per_order": 2.0,
+        "outstanding_orders": []
+      },
+      "products": [
+        {"item_id": "FOODS_1_004", "store_id": "CA_1", "initial_backorders": 6,
+         "outstanding_orders": [{"order_id": "HYPOTHETICAL_PO_001", "quantity": 24, "arrival_date": "2016-04-27"}]}
+      ]
+    }
+  ]
+}

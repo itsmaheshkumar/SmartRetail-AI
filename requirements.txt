@@ -1,0 +1,16 @@
+# Initial dependency list; exact versions will be recorded after validation.
+pandas
+duckdb
+scikit-learn
+streamlit==1.67.0
+pytest
+# Parquet reader/writer for the ingestion pipeline.
+pyarrow
+# Explicit dependency for finite-value checks and vectorized quality flags.
+numpy
+# Headless actual-versus-predicted charts for baseline evaluation.
+matplotlib
+# Global recursive forecasting; validated version recorded in model configuration.
+lightgbm==4.7.0
+# Interactive read-only application charts.
+plotly==7.1.0
