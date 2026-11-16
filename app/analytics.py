@@ -2,9 +2,11 @@
 
 import numpy as np
 import pandas as pd
+from typing import Any
 
 from src.forecasting import metrics
 from src.powerbi_inventory import selection_metrics
+from app.runtime import is_demo
 
 
 def filter_frame(frame, categories=None, products=None, start=None, end=None):
@@ -54,7 +56,7 @@ def weekday_performance(frame):
 def forecast_kpis(frame):
     if frame.empty:
         return None
-    result={prefix:metrics(frame.actual_units,frame[f"{prefix}_predicted_units"]) for prefix in ["baseline","lightgbm"]}
+    result: dict[str, Any] = {prefix:metrics(frame.actual_units,frame[f"{prefix}_predicted_units"]) for prefix in ["baseline","lightgbm"]}
     b,m=result["baseline"]["wape_pct"],result["lightgbm"]["wape_pct"]
     result["relative_reduction_pct"]=100*(b-m)/b if b is not None and m is not None and b!=0 else None
     return result
@@ -70,4 +72,17 @@ def forecast_products(frame):
 
 def inventory_kpis(tables,policy,products=None,start=None,end=None):
     demand=filter_frame(tables["inventory_demand"],products=products,start=start,end=end)
+    if is_demo():
+        from src.inventory_simulation import summarize
+        daily = filter_frame(tables["inventory_daily"], products=products, start=start, end=end)
+        daily = daily.loc[daily.policy.eq(policy)]
+        if daily.empty or demand.empty:
+            return {"selection_valid": False, "observed_demand_units": None, "metrics": None}
+        joined = daily.merge(demand[["item_id", "store_id", "date_key", "observed_sales_proxy_units"]], on=["item_id", "store_id", "date_key"], validate="one_to_one")
+        score = summarize(joined)
+        reviews = filter_frame(tables["inventory_reviews"], products=products, start=start, end=end)
+        reviews = reviews.loc[reviews.policy.eq(policy)]
+        score["suggested_reorder_units"] = int(reviews.suggested_reorder_units.sum())
+        score["blocked_reviews"] = int(reviews.status.eq("blocked_forecast_horizon").sum())
+        return {"selection_valid": True, "observed_demand_units": int(demand.observed_sales_proxy_units.sum()), "metrics": score}
     return selection_metrics(tables,policy,items=products,dates=demand.date_key.unique().tolist())

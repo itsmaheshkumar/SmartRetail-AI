@@ -23,7 +23,7 @@ def walk(node):
         yield from walk(child)
 
 
-def check_planner(base):
+def check_planner(base, demo=False):
     """Exercise the real server protocol; this is not a browser visual test."""
     with urlopen(base+"/_stcore/agent/openapi.json",timeout=5) as response:
         protocol=json.load(response)
@@ -38,11 +38,15 @@ def check_planner(base):
         return snapshot
     snapshot=interact()
     session=snapshot["session_id"]
+    if demo:
+        for page in snapshot["pages"]:
+            interact(session_id=session,page=page["url_path"])
     inventory=next(p["url_path"] for p in snapshot["pages"] if p["title"]=="Inventory Decision Support")
     snapshot=interact(session_id=session,page=inventory)
     assert not any(n.get("key")=="planner_download_daily" for n in walk(snapshot["tree"]))
     interact(session_id=session,widget_state={"planner_mode":"Shared custom inputs"})
-    snapshot=interact(session_id=session,widget_state={"planner_products":["FOODS_3_090"],"planner_on_hand_units":50},trigger={"key":"planner_calculate"})
+    product = "DEMO_001" if demo else "FOODS_3_090"
+    snapshot=interact(session_id=session,widget_state={"planner_products":[product],"planner_on_hand_units":50},trigger={"key":"planner_calculate"})
     nodes={n.get("key"):n for n in walk(snapshot["tree"]) if n.get("key")}
     downloads={}
     names=["daily","demand","comparison","orders","pending_orders","recommendations","assumptions"]
@@ -55,7 +59,9 @@ def check_planner(base):
     assert len(downloads["demand"])==28 and len(downloads["daily"])==56
     assert len({(r["item_id"],r["store_id"],r["date_key"]) for r in downloads["demand"]})==28
     assert "observed_sales_proxy_units" not in downloads["daily"][0]
-    assert {r["policy"] for r in downloads["comparison"]}=={"LightGBM","Seasonal naive"}
+    assert {r["policy"] for r in downloads["comparison"]}==({"Demo level forecast","Demo seasonal repeat"} if demo else {"LightGBM","Seasonal naive"})
+    if demo:
+        assert all(row["data_provenance"]=="synthetic_formula_v1" for rows in downloads.values() for row in rows)
     interact(session_id=session,page="")
     snapshot=interact(session_id=session,page=inventory)
     nodes={n.get("key"):n for n in walk(snapshot["tree"]) if n.get("key")}
@@ -68,6 +74,7 @@ def check_planner(base):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--planner",action="store_true",help="Also drive the scenario form through the localhost-only agent API")
+    parser.add_argument("--demo",action="store_true",help="Use synthetic mode in the child server only")
     options=parser.parse_args()
     # Dynamic port avoids colliding with the user's existing application server.
     with socket.socket() as port_probe:
@@ -79,7 +86,8 @@ def main():
     if options.planner:
         command.append("--server.enableAgentApi=true")
     with tempfile.TemporaryFile(mode="w+") as log:
-        process=subprocess.Popen(command,cwd=ROOT,stdout=log,stderr=subprocess.STDOUT,
+        environment = {**os.environ, "SMARTRETAIL_MODE": "demo" if options.demo else "local"}
+        process=subprocess.Popen(command,cwd=ROOT,stdout=log,stderr=subprocess.STDOUT,env=environment,
             creationflags=subprocess.CREATE_NO_WINDOW if os.name=="nt" else 0)
         try:
             deadline=time.monotonic()+30
@@ -99,7 +107,7 @@ def main():
                     raise RuntimeError("Application HTML response failed")
             print("PASS: local headless Streamlit health=200/ok, application HTML=200.")
             if options.planner:
-                check_planner(f"http://127.0.0.1:{port}")
+                check_planner(f"http://127.0.0.1:{port}", demo=options.demo)
             log.flush()
             log.seek(0)
             console=log.read()

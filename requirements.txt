@@ -1,4 +1,5 @@
-# Initial dependency list; exact versions will be recorded after validation.
+# Full offline pipeline/development environment; preserve existing ML dependencies.
+# Community Cloud uses the smaller pinned app/requirements.txt beside app/main.py.
 pandas
 duckdb
 scikit-learn

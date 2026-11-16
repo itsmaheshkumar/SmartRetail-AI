@@ -8,12 +8,14 @@ from copy import deepcopy
 from hashlib import sha256
 from io import StringIO
 import json
+from typing import Any
 
 import pandas as pd
 
 from src.ingest import ROOT
 from src.inventory_planning import InventoryInputs, materialize_scenario, whole
 from src.inventory_simulation import assert_accounting, simulate_product, summarize
+from app.runtime import is_demo, forecast_labels
 
 POLICIES = {"LightGBM": "lightgbm", "Seasonal naive": "baseline"}
 ORIGINAL = "Original product defaults"
@@ -25,8 +27,16 @@ COSTS = FIELDS[-3:]
 IDS = ["item_id", "store_id", "date_key", "calendar_date"]
 
 
+def policy_options():
+    first, second = forecast_labels()
+    return {first: "lightgbm", second: "baseline"}
+
+
 def defaults():
     """Read the existing scenario without editing it; preserve product overrides."""
+    if is_demo():
+        from app.demo import scenario_defaults
+        return scenario_defaults()
     path = ROOT / "config/inventory_scenarios.json"
     try:
         config = json.loads(path.read_text(encoding="utf-8"))
@@ -102,7 +112,7 @@ def build_configuration(frame, products, mode, values, po_text):
     overrides = {p["item_id"]: deepcopy(p) for p in scenario["products"] if p["item_id"] in products}
     scenario["defaults"]["outstanding_orders"] = []
     for item in products:
-        entry = overrides.setdefault(item, {"item_id": item, "store_id": "CA_1"})
+        entry = overrides.setdefault(item, {"item_id": item, "store_id": frame.loc[frame.item_id.eq(item), "store_id"].iloc[0]})
         entry["outstanding_orders"] = orders.get(item, [])
     scenario["products"] = [overrides[item] for item in sorted(products)]
     return scenario
@@ -114,14 +124,15 @@ def run_scenario(frame, products, policies, mode=ORIGINAL, values=None, po_text=
     The engine reads a day's actuals after its order decision. Earlier observed
     demand can affect later stock positions, but future actuals cannot.
     """
-    if not policies or len(set(policies)) != len(policies) or not set(policies).issubset(POLICIES):
-        raise ValueError("Select LightGBM, Seasonal naive, or both policies")
+    options = policy_options()
+    if not policies or len(set(policies)) != len(policies) or not set(policies).issubset(options):
+        raise ValueError(f"Select {', '.join(options)}, or both policies")
     configuration = build_configuration(frame, products, mode, values or {}, po_text)
     subset = frame.loc[frame.item_id.isin(products)].sort_values(["item_id", "store_id", "calendar_date"]).copy()
     if (subset.duplicated(["item_id", "store_id", "date_key"]).any()
-            or set(subset.store_id) != {"CA_1"} or subset.calendar_date.nunique() != 28
+            or set(subset.store_id) != ({"DEMO_STORE"} if is_demo() else {"CA_1"}) or subset.calendar_date.nunique() != 28
             or not subset.groupby("item_id").size().eq(28).all()
-            or set(subset.date_key) != set(range(1914, 1942))):
+            or set(subset.date_key) != set(range(181, 209) if is_demo() else range(1914, 1942))):
         raise ValueError("Require 28 frozen holdout days d_1914–d_1941 for every selected product")
     scenario, settings, assumptions = materialize_scenario({"scenarios": [configuration]}, "interactive_session", subset, subset.calendar_date.min())
     source_columns = IDS + ["actual_units", "baseline_predicted_units", "lightgbm_predicted_units"]
@@ -133,7 +144,7 @@ def run_scenario(frame, products, policies, mode=ORIGINAL, values=None, po_text=
         for key, group in subset.groupby(["item_id", "store_id"], sort=True):
             inputs, initial_orders = settings[key]
             series = group.set_index("calendar_date")
-            daily, decisions, placed, pending = simulate_product(series[f"{POLICIES[policy]}_predicted_units"], series.actual_units, inputs, initial_orders, scenario["shortage_mode"])
+            daily, decisions, placed, pending = simulate_product(series[f"{options[policy]}_predicted_units"], series.actual_units, inputs, initial_orders, scenario["shortage_mode"])
             assert_accounting(daily, inputs, initial_orders, scenario["shortage_mode"])
             tags = {"scenario_id": scenario_id, "policy": policy, "item_id": key[0], "store_id": key[1],
                     "input_status": "hypothetical", "cost_unit": "CU_hypothetical"}
@@ -150,7 +161,7 @@ def run_scenario(frame, products, policies, mode=ORIGINAL, values=None, po_text=
     # Demand belongs to the unique product/store/date table, not repeated policy facts.
     demand = subset[IDS + ["actual_units"]].rename(columns={"actual_units": "observed_sales_proxy_units"})
     assumptions["scenario_id"] = scenario_id
-    return {"scenario_id": scenario_id, "source_sha256": source_digest, "signature": signature,
+    result: dict[str, Any] = {"scenario_id": scenario_id, "source_sha256": source_digest, "signature": signature, "data_mode": "demo" if is_demo() else "local",
             "configuration": configuration, "mode": mode,
             "daily": full_daily.drop(columns="observed_sales_proxy_units"),
             "demand": demand.reset_index(drop=True), "comparison": pd.DataFrame(scores),
@@ -158,3 +169,7 @@ def run_scenario(frame, products, policies, mode=ORIGINAL, values=None, po_text=
             "orders": pd.concat(orders, ignore_index=True) if orders else pd.DataFrame(columns=["scenario_id", "policy", "item_id", "store_id", "order_id", "order_date", "arrival_date", "quantity", "source"]),
             "pending_orders": pd.DataFrame(pending_rows, columns=["scenario_id", "policy", "item_id", "store_id", "order_id", "arrival_date", "quantity", "source"]),
             "assumptions": assumptions}
+    if is_demo():
+        for name in ["daily", "demand", "comparison", "recommendations", "orders", "pending_orders", "assumptions"]:
+            result[name]["data_provenance"] = "synthetic_formula_v1"
+    return result

@@ -1,0 +1,6 @@
+# Community Cloud gives the entrypoint directory's requirements precedence.
+# Full local processing/training/testing dependencies remain in ../requirements.txt.
+streamlit==1.67.0
+pandas==3.1.1
+numpy==2.5.4
+plotly==7.1.0

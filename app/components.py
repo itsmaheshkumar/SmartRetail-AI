@@ -5,13 +5,18 @@ import streamlit as st
 
 from app.analytics import filter_frame
 from app.data import AppDataError
+from app.runtime import is_demo, NOTICE
 
 COLORS = {"LightGBM":"#2563EB","Seasonal naive":"#D97706","Actual":"#0F766E"}
 
 
 def heading(title, subtitle):
     st.title(title)
-    st.caption(subtitle)
+    if is_demo():
+        st.info(NOTICE)
+        st.caption("Synthetic demonstration · invented products and store · all values below are synthetic/hypothetical")
+    else:
+        st.caption(subtitle)
 
 
 def number(value, decimals=0, suffix=""):
@@ -59,7 +64,8 @@ def filters(frame,namespace,products=True):
     if selected.empty:
         st.info("No observations match these filters. Select a category/product or widen the date range.")
         return None
-    st.caption(f"Selected scope: {selected.item_id.nunique():,} products · {selected.calendar_date.nunique():,} observed dates · CA_1")
+    store = "DEMO_STORE · synthetic" if is_demo() else "CA_1"
+    st.caption(f"Selected scope: {selected.item_id.nunique():,} products · {selected.calendar_date.nunique():,} observed dates · {store}")
     return selected
 
 

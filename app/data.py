@@ -8,6 +8,7 @@ import pandas as pd
 import streamlit as st
 
 from src.ingest import ROOT, sha256
+from app.runtime import is_demo
 
 EXPORTS = ROOT / "data/exports"
 SCENARIO = "illustrative_weekly_review"
@@ -77,12 +78,18 @@ def attach_products(frame: pd.DataFrame, products: pd.DataFrame) -> pd.DataFrame
 
 
 def load_products() -> pd.DataFrame:
+    if is_demo():
+        from app.demo import products
+        return products()
     info = manifest(EXPORTS / "analytics_manifest.json")["exports"]["bi/dim_product"]
     return checked_csv(EXPORTS / "bi/dim_product.csv", info["files"]["csv"]["sha256"],
                        ["item_id", "dept_id", "cat_id"], ["item_id"])
 
 
 def load_sales() -> pd.DataFrame:
+    if is_demo():
+        from app.demo import sales
+        return validate_frame(sales(), ["item_id", "store_id", "date_key", "units_sold"], ["item_id", "store_id", "date_key"])
     metadata = manifest(EXPORTS / "analytics_manifest.json")["exports"]
     def read(name, keys, dates=()):
         info = metadata[f"bi/{name}"]
@@ -111,6 +118,9 @@ def load_sales() -> pd.DataFrame:
 
 
 def load_forecasts() -> pd.DataFrame:
+    if is_demo():
+        from app.demo import forecasts
+        return validate_frame(forecasts(), ["actual_units", "baseline_predicted_units", "lightgbm_predicted_units"], ["item_id", "store_id", "date_key"])
     root = EXPORTS / "forecasting/powerbi"
     info = manifest(root / "reporting_manifest.json")
     frame = checked_csv(root / "forecast_comparison.csv",info["csv_sha256"],
@@ -127,6 +137,9 @@ def load_forecasts() -> pd.DataFrame:
 
 
 def load_inventory() -> dict:
+    if is_demo():
+        from app.demo import inventory
+        return inventory()
     root = EXPORTS / "inventory/powerbi" / SCENARIO
     metadata = manifest(root / "inventory_bi_manifest.json")["exports"]
     contracts = {

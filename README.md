@@ -2,11 +2,32 @@
 
 **Retail Sales Analytics, Demand Forecasting and Inventory Planning**
 
+**Live synthetic demo:** not deployed yet — verified URL will be added after deployment.
+
+GitHub: [itsmaheshkumar/SmartRetail-AI](https://github.com/itsmaheshkumar/SmartRetail-AI), branch `main`, entrypoint `app/main.py`. **Phase 8B prepares deployment only.** Follow the [Community Cloud deployment guide](docs/streamlit_deployment.md) for Python 3.12, the reduced cloud dependencies and manual deployment steps.
+
+Two explicitly separate modes use the same pages. `SMARTRETAIL_MODE=local` (the default) retains the verified offline M5 results and requires private local exports. `SMARTRETAIL_MODE=demo` uses independently formula-generated synthetic retail data with two simple non-ML forecast rules. The demo reads no Walmart dataset, original forecast/model, inventory export or source scenario JSON; it has no public option to load those files. Missing real data never triggers synthetic substitution.
+
+Test the synthetic app locally without the offline ML stack:
+
+```powershell
+py -3.12 -m venv .venv-demo
+.\.venv-demo\Scripts\python.exe -m pip install -r app\requirements.txt
+$env:SMARTRETAIL_MODE = 'demo'
+.\.venv-demo\Scripts\python.exe -m streamlit run app\main.py --server.address=127.0.0.1 --server.port=8502
+```
+
+Open http://localhost:8502. Every page must show **Demo Mode — Synthetic Retail Data. The original project was evaluated separately using the Walmart M5 dataset.** Synthetic metrics are calculated from 12 invented products and are not the offline LightGBM scores below. Demo inventory/costs remain hypothetical. For the full local pipeline, install root `requirements.txt` as described below and explicitly use `SMARTRETAIL_MODE=local`.
+
+Phase 8B validation: **212 tests passed**, **28 SQL checks passed**, local/demo server smoke checks passed, and a fresh runtime-only environment ran all pages/scenarios from a temporary code-only copy with no private assets. Community Cloud Linux build and browser visual acceptance remain manual. No deployment or live URL is claimed.
+
+**Separately verified offline M5 forecasting case study:** LightGBM MAE **4.532192**, WAPE **39.236115%**, versus seasonal-naive WAPE **50.072659%** (relative reduction **21.64%**). LightGBM underpredicted total demand more strongly and produced worse inventory outcomes under the fixed offline hypothetical scenario. These results are not measurements of the synthetic online demonstration.
+
 Before staging or publishing, read the [repository audit](docs/repository_audit.md) and [data provenance/licensing review](docs/data_licensing.md). Source code/documentation are separated from local datasets, generated outputs, models and PBIX files. Data redistribution permission and the source-code license remain unresolved; no dataset license is implied by this repository.
 
 A learning-focused portfolio project for Data Analyst and Business Analyst roles. The planned workflow uses Python and pandas for preparation, DuckDB and SQL for analytics, Power BI for dashboards, scikit-learn for forecasting, and Streamlit for an application. pytest will support automated checks.
 
-**Current phase: Phase 7B interactive inventory scenario planner.** Four pages display verified sales, products, finalized forecasts and inventory results. Inventory Decision Support now also offers a separate hypothetical what-if form, explicit Calculate Scenario action, reset, policy comparison, session persistence and seven CSV downloads. The adapter reuses the existing simulator without retraining models, regenerating forecasts or changing original exports, scenario JSON or PBIX files. Follow the [Streamlit setup](docs/streamlit_setup.md) and [scenario-planning guide](docs/scenario_planning_guide.md).
+**Completed Phase 7B: interactive inventory scenario planner.** Four pages display verified sales, products, finalized forecasts and inventory results in local mode. Inventory Decision Support also offers a separate hypothetical what-if form, explicit Calculate Scenario action, reset, policy comparison, session persistence and seven CSV downloads. The adapter reuses the existing simulator without retraining models, regenerating forecasts or changing original exports, scenario JSON or PBIX files. Follow the [Streamlit setup](docs/streamlit_setup.md) and [scenario-planning guide](docs/scenario_planning_guide.md).
 
 Launch from PowerShell using the existing virtual environment:
 

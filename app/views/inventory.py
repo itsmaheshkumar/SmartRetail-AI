@@ -8,6 +8,7 @@ from app.analytics import filter_frame,inventory_kpis
 from app.components import COLORS,cards,chart,filters,guarded,heading
 from app.data import attach_products,load_inventory
 from app.scenario_ui import render_planner
+from app.runtime import is_demo
 
 
 def render():
@@ -38,7 +39,7 @@ def render():
     cards([("Total Simulated Cost · hypothetical CU",score["total_simulated_cost"],2,""),
         ("Suggested Units · selected review dates",score["suggested_reorder_units"],0,""),
         ("Horizon-Blocked Reviews",score["blocked_reviews"],0,"")])
-    st.info("Forecast-horizon limitation: the full run blocked 100 product reviews per policy near the horizon end. Full lead-time + review-period forecasts were unavailable; no extrapolation occurred. Date filters summarize the frozen run, not a restarted simulation.")
+    st.info("Synthetic forecast horizon: reviews are blocked whenever full lead + review coverage is unavailable. No extrapolation. Date filters summarize the cached toy run, not a restarted scenario." if is_demo() else "Forecast-horizon limitation: the full run blocked 100 product reviews per policy near the horizon end. Full lead-time + review-period forecasts were unavailable; no extrapolation occurred. Date filters summarize the frozen run, not a restarted simulation.")
     daily=filter_frame(tables["inventory_daily"],products=items,start=start,end=end)
     trend=daily.groupby(["calendar_date","policy"],as_index=False).ending_inventory_units.sum()
     trend["Policy"]=trend.policy.map(dict(zip(policies.policy,policies.policy_label)))
@@ -53,7 +54,7 @@ def render():
     comparison=pd.DataFrame(comparison)
     cols=["Policy","shortage_units","stockout_product_days","unit_fill_rate_pct","average_total_inventory_units","holding_cost","shortage_penalty","ordering_cost","total_simulated_cost","blocked_reviews"]
     st.dataframe(comparison[cols],hide_index=True,width="stretch")
-    st.caption("Full-scenario reference: LightGBM produces 685 additional shortage units and 3,235.66 CU additional simulated cost despite lower forecasting error. The stronger negative forecast bias is a warning, not proof of one causal explanation.")
+    st.caption("Synthetic alternatives only. Forecasting error and inventory cost measure different outcomes; neither toy forecast is LightGBM." if is_demo() else "Full-scenario reference: LightGBM produces 685 additional shortage units and 3,235.66 CU additional simulated cost despite lower forecasting error. The stronger negative forecast bias is a warning, not proof of one causal explanation.")
     costs=comparison.melt(id_vars="Policy",value_vars=["holding_cost","shortage_penalty","ordering_cost"],var_name="Component",value_name="Hypothetical CU")
     if costs["Hypothetical CU"].isna().any():
         st.info("Some costs are unpriced; no complete cost comparison is shown.")
@@ -65,8 +66,8 @@ def render():
     st.caption("Blocked rows have no valid target; zero order on a blocked review does not mean no replenishment was needed.")
     st.dataframe(reviews[["item_id","calendar_date","status","forecast_protection_units","target_inventory_position","suggested_reorder_units","warning"]],hide_index=True,width="stretch")
     with st.expander("Read-only scenario assumptions"):
-        st.write("Generally: 100 initial units/item, 3-day lead, 7-day review, 10 safety units, MOQ 12, pack 6. FOODS_1_004 has explicit overrides and a hypothetical 24-unit PO.")
-        st.write("Rates: 0.02 CU/unit/day holding, 5 CU/new shortage unit, 2 CU/order. No inventory/cost figure is verified Walmart data.")
+        st.write("Synthetic defaults: 35 initial units/item, 2-day lead, 5-day review, 6 safety units, MOQ/pack 4; DEMO_001 PO 16 units on day 4." if is_demo() else "Generally: 100 initial units/item, 3-day lead, 7-day review, 10 safety units, MOQ 12, pack 6. FOODS_1_004 has explicit overrides and a hypothetical 24-unit PO.")
+        st.write("Synthetic rates: 0.03 CU/unit/day holding, 4 CU/new shortage unit, 1.5 CU/order." if is_demo() else "Rates: 0.02 CU/unit/day holding, 5 CU/new shortage unit, 2 CU/order. No inventory/cost figure is verified Walmart data.")
         st.dataframe(tables["inventory_assumptions"].loc[tables["inventory_assumptions"].item_id.isin(items)],hide_index=True,width="stretch")
         st.caption("These reference assumptions remain frozen. Use the separate planner below for a session-only what-if scenario.")
 

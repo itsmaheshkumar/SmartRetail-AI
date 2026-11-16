@@ -9,11 +9,22 @@ if str(project_root) not in sys.path:
     sys.path.insert(0,str(project_root))
 
 import streamlit as st
+from app.runtime import is_demo, mode, NOTICE
 
 st.set_page_config(page_title="SmartRetail AI",page_icon=":material/storefront:",layout="wide")
+try:
+    current_mode = mode()
+except ValueError as error:
+    st.error(str(error))
+    st.stop()
+if st.session_state.get("application_mode") != current_mode:
+    st.session_state.clear()
+    st.session_state["application_mode"] = current_mode
+if is_demo():
+    st.warning(NOTICE)
 with st.sidebar:
     st.title("SmartRetail AI")
-    st.caption("Retail analytics · CA_1 · 100 products")
+    st.caption("Synthetic retail · DEMO_STORE · 12 invented products" if is_demo() else "Retail analytics · CA_1 · 100 products")
     st.info("Verified results stay read-only. New hypothetical inventory scenarios run only on Calculate Scenario. No model retraining.")
 
 selected=st.navigation([

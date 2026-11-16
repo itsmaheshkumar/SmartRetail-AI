@@ -9,5 +9,5 @@ font = "sans serif"
 [browser]
 gatherUsageStats = false
 
-[server]
-address = "127.0.0.1"
+# Bind address is supplied by the hosting platform. For private local use,
+# pass --server.address=127.0.0.1 on the launch command.
