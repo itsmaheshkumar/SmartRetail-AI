@@ -1,6 +1,6 @@
 # Phase 8B: Streamlit Community Cloud deployment preparation
 
-Live demo: **not deployed — add the verified URL only after deployment and acceptance**.
+Live synthetic demo: **[SmartRetail AI](https://mainpy-vrpbv2hqriaynnnfttn5a5.streamlit.app/)**. The owner reports successful deployment after Phase 8B. Phase 8C verified an HTTP 200 Streamlit page at this exact supplied URL using cookie-aware HTTPS requests. The health-path probe returned HTML rather than `ok`, so no deployed runtime-health or interactive-browser pass is claimed. See [current validation](portfolio_validation.md). The local notice fix still requires your reviewed commit/push before Cloud receives it.
 
 Target: [itsmaheshkumar/SmartRetail-AI](https://github.com/itsmaheshkumar/SmartRetail-AI), branch **main**, entrypoint **app/main.py**, **Python 3.12**. This phase prepares code and instructions only; no commit, push, deployment, repository visibility or remote change is performed.
 

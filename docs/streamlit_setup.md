@@ -178,7 +178,7 @@ The standalone smoke script checks HTTP health and the app HTML on a temporary l
 5. Check desktop and narrow-window layout, text contrast, keyboard access to controls, long product labels, date entry and Plotly zoom/hover behavior. AppTest does not validate visual appearance or assistive-technology behavior.
 6. Inspect server logs for unexpected runtime errors; confirm no new upstream datasets/models or PBIX changes.
 
-There is no authentication, external hosting, live data refresh service or publishing configured. Sources stay read-only; scenario results are temporary, per-session calculations and browser downloads. Deployment requires a separately reviewed phase and dataset-sharing/provenance decisions.
+The owner reports a deployed [synthetic demonstration](https://mainpy-vrpbv2hqriaynnnfttn5a5.streamlit.app/); see [deployment configuration](streamlit_deployment.md) and [current validation limits](portfolio_validation.md). Original M5 data remains local/private. No application authentication or live data refresh service is configured. Sources stay read-only; scenario results are temporary, per-session calculations and browser downloads.
 
 ## Phase 7B and remaining work
 

@@ -84,9 +84,11 @@ def test_demo_pages_labels_filters_and_planner(demo_mode):
     for page, namespace in [("views/sales.py", "sales"), ("views/products.py", "products"), ("views/forecasts.py", "forecasts"), ("views/inventory.py", "inventory")]:
         at.switch_page(page).run()
         assert not at.exception and not at.error
-        assert any(runtime.NOTICE in warning.value for warning in at.warning)
+        notices = [element for element in [*at.warning, *at.info] if runtime.NOTICE in element.value]
+        assert len(notices) == 1
         at.multiselect(key=f"{namespace}_categories").set_value([]).run()
         assert not at.exception and any("No observations" in info.value for info in at.info)
+        assert sum(runtime.NOTICE in e.value for e in [*at.warning, *at.info]) == 1
         at.multiselect(key=f"{namespace}_categories").set_value(["Pantry", "Home", "Leisure"]).run()
         if namespace != "sales":
             at.selectbox(key=f"{namespace}_product").select("DEMO_001").run()

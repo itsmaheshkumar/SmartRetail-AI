@@ -5,7 +5,7 @@ import streamlit as st
 
 from app.analytics import filter_frame
 from app.data import AppDataError
-from app.runtime import is_demo, NOTICE
+from app.runtime import is_demo
 
 COLORS = {"LightGBM":"#2563EB","Seasonal naive":"#D97706","Actual":"#0F766E"}
 
@@ -13,7 +13,7 @@ COLORS = {"LightGBM":"#2563EB","Seasonal naive":"#D97706","Actual":"#0F766E"}
 def heading(title, subtitle):
     st.title(title)
     if is_demo():
-        st.info(NOTICE)
+        # The entrypoint owns the single persistent notice, including empty/error pages.
         st.caption("Synthetic demonstration · invented products and store · all values below are synthetic/hypothetical")
     else:
         st.caption(subtitle)

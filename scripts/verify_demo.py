@@ -29,6 +29,7 @@ assert any(NOTICE in w.value for w in at.warning)
 for page in ['views/products.py','views/forecasts.py','views/inventory.py']:
     at.switch_page(page).run()
     assert not at.exception and not at.error, page
+    assert sum(NOTICE in e.value for e in [*at.warning,*at.info]) == 1
 at.selectbox(key='planner_mode').select('Shared custom inputs').run()
 at.multiselect(key='planner_products').set_value(['DEMO_001','DEMO_002'])
 at.number_input(key='planner_on_hand_units').set_value(20)
