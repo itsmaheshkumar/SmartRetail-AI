@@ -1,17 +1,34 @@
 # Screenshot capture plan
 
-**Status: no screenshots captured or fabricated by Phase 8C.** This directory contains instructions only. Add reviewed images later; do not create broken image embeds in README before the files exist.
+**Current status: all four requested Streamlit PNGs are present and referenced in the main README.** These are supplied captures, not generated images. Their pixels were visually reviewed for synthetic labels, DEMO_* identifiers and obvious personal/restricted information. No image was modified. The earlier Phase 8C capture plan below now records the actual filenames and remaining Power BI slots.
+
+## Review of supplied screenshots
+
+| File | Original dimensions | Review |
+| --- | --- | --- |
+| 01_sales_overview.png | 1426 × 880 | Synthetic notice, invented store/products, KPI cards and monthly trend visible |
+| 02_product_performance.png | 1618 × 826 | Synthetic product/category/weekday comparisons; older duplicate disclosure visible |
+| 03_demand_forecasting.png | 1641 × 890 | Toy forecast rules and synthetic error metrics clearly distinguished from M5; older duplicate disclosure visible |
+| 04_inventory_planner.png | 1581 × 725 | Synthetic inputs, hypothetical costs and PO visible; no calculated results shown |
+
+All four passed PNG verification/full decoding and are below 150 KiB each. Their only metadata fields are standard DPI, gamma and sRGB values; all have zero EXIF entries. No visible email, account avatar, browser address/profile, filesystem path, credential or original M5 record was found. Visual/metadata review is not a forensic proof of provenance or a license grant. Supplied capture dates are not independently established.
+
+README uses standard relative Markdown images with descriptive alt text and explicit synthetic captions. GitHub scales wide images to its content column without changing their aspect ratios; original files remain available at full resolution. No resizing, cropping, redaction or replacement was performed.
+
+For final visual polish, manually refresh the intended app revision and recapture product/forecast pages with one notice. An optional additional planner capture can show completed results with its assumptions and horizon warnings; do not imply the current input-only capture contains those results.
+
+Documentation validation passed across 29 Markdown files and 73 local links/image targets, with zero errors; 38 external URL references were syntax-checked, not revalidated for availability. The four expected paths match filename case exactly, and the README's verified offline-results section was checked unchanged against HEAD. The two edited Markdown files had no secret-pattern matches, and git diff --check passed. The Git dry-run proposed only the two Markdown files and these four supplied PNGs; the index remained empty. No application tests were rerun for this documentation-only change, and no source image, data/model/forecast/simulation/PBIX artifact was edited.
 
 Capture at a readable desktop size with consistent browser zoom, chart titles and date/product scope. Crop account avatars, emails, usernames, local paths, bookmarks, browser profiles, Cloud settings/logs, credentials and unrelated tabs. Never remove the synthetic-data notice or hypothetical CU/horizon warning to make a screenshot look like a real business outcome.
 
 ## Seven requested views
 
-| Proposed filename (not yet present) | What to capture | Required disclosure and status |
+| Filename | What to capture | Required disclosure and status |
 | --- | --- | --- |
-| streamlit-sales-overview.png | Synthetic Sales Overview: KPI row, monthly units/category chart and scope | Synthetic notice visible once; default full toy history; pending manual capture |
-| streamlit-product-performance.png | Top/bottom products, weekday pattern and one DEMO_* trend | Synthetic notice, category/product selection and volatility context; pending |
-| streamlit-demand-forecasting.png | Synthetic actual-versus-rule lines and model comparison | Non-ML Demo level forecast / Demo seasonal repeat labels, dates and synthetic notice; do not overlay M5 scores; pending |
-| streamlit-inventory-planner.png | Completed two-policy scenario with assumptions, KPIs, trend and reorder/blocked rows | Hypothetical CU, synthetic demand, selected products and blocked-review warning visible; pending |
+| 01_sales_overview.png | Synthetic Sales Overview: KPI row, monthly units and scope | Present and embedded; synthetic disclosure visible |
+| 02_product_performance.png | Top/bottom products, category contribution and weekday patterns | Present and embedded; optional recapture to remove duplicate notice |
+| 03_demand_forecasting.png | Synthetic actual-versus-rule lines and model comparison | Present and embedded; non-ML labels visible; optional single-notice recapture |
+| 04_inventory_planner.png | Inventory scenario input form | Present and embedded; explicitly captioned as inputs rather than results |
 | powerbi-sales-overview.png | Executive sales KPIs, trend and category contribution | Permission review required for any M5-derived visual; otherwise use a separately created, clearly labeled synthetic-only report; pending |
 | powerbi-forecasting.png | Actual/forecast comparison, errors and filter scope | Same permission condition; do not suggest toy forecasts are the trained M5 model; pending |
 | powerbi-inventory.png | Policy comparison, stock/shortages and cost components | Same permission condition; retain hypothetical costs, unique-demand policy context and horizon limitation; pending |

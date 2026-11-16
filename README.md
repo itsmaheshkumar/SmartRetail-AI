@@ -155,7 +155,33 @@ The owner reports the synthetic app is deployed. The duplicate-notice correction
 
 ## Screenshots
 
-No screenshots are fabricated or attached by this phase. Capture and review the seven views listed in [docs/screenshots](docs/screenshots/README.md). Streamlit captures must use synthetic mode. Power BI captures remain pending until permissions are confirmed or a clearly labeled synthetic-only report copy is manually prepared; do not overwrite the private PBIX files.
+**Synthetic demonstration data only.** These supplied screenshots show invented products at DEMO_STORE, not Walmart records or the offline LightGBM results above. Inventory quantities and CU costs are hypothetical. Images fit GitHub's content width while retaining their original aspect ratios; open an image to inspect its full resolution.
+
+### Sales overview
+
+![Synthetic retail sales overview with category and date filters, sales KPIs and a monthly units trend](docs/screenshots/01_sales_overview.png)
+
+*Synthetic demo — filter sales by category/date and review unit volume, estimated listed-price value, price coverage and monthly trends. These figures are separate from the verified offline M5 findings.*
+
+### Product performance
+
+![Synthetic product performance with DEMO product rankings, category contribution and weekday demand patterns](docs/screenshots/02_product_performance.png)
+
+*Synthetic demo — compare top/bottom products, category contribution and weekday patterns within the selected product/date scope.*
+
+### Demand forecasting
+
+![Synthetic forecast evaluation comparing the demo historical-mean and seasonal-repeat rules with synthetic actual demand](docs/screenshots/03_demand_forecasting.png)
+
+*Synthetic demo — compare two non-ML forecast rules using daily demand curves, MAE, WAPE and bias. The displayed scores are not M5 LightGBM performance.*
+
+### Interactive inventory scenario planner
+
+![Synthetic inventory scenario input form with DEMO products, policy selection, stock and supplier assumptions, costs and purchase orders](docs/screenshots/04_inventory_planner.png)
+
+*Synthetic demo — configure stock, purchase orders, lead/review periods, safety stock, MOQ/pack and hypothetical CU rates before selecting Calculate Scenario. This capture shows inputs, not calculated outcomes.*
+
+The product and forecasting captures retain the older duplicate disclosure; refresh the reviewed app revision and recapture them for a cleaner presentation. No supplied screenshot was altered or generated. Power BI captures remain pending permission or a separately prepared synthetic-only report copy. See the [capture and privacy review](docs/screenshots/README.md).
 
 ## Dataset source, privacy and limitations
 
